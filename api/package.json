@@ -6,10 +6,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "tsx watch --env-file=.env src/main.ts",
-    "start": "tsx --env-file=.env src/main.ts",
-    "worker": "tsx --env-file=.env src/jobs/triage-worker.ts",
-    "seed": "tsx --env-file=.env prisma/seed.ts",
+    "prisma": "node --env-file=../.balcao/api.env node_modules/prisma/build/index.js",
+    "seed": "tsx --env-file=../.balcao/api.env prisma/seed.ts",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.mts"
   },
@@ -19,7 +17,6 @@
     "cors": "^2.8.6",
     "express": "^4.22.3",
     "jsonwebtoken": "^9.0.3",
-    "lodash": "^4.18.1",
     "multer": "^2.4.0",
     "openai": "^7.27.0",
     "zod": "^4.6.5"

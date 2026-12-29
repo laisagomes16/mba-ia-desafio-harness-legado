@@ -1,8 +1,11 @@
 import { defineConfig } from 'vitest/config'
 
+// O .balcao/api.env é gerado pelo "npm run up" e aponta para o Postgres desta cópia.
 try {
-  process.loadEnvFile('.env')
-} catch {}
+  process.loadEnvFile('../.balcao/api.env')
+} catch {
+  // O Knip também carrega este arquivo, inclusive antes da primeira subida.
+}
 
 export default defineConfig({
   test: {
