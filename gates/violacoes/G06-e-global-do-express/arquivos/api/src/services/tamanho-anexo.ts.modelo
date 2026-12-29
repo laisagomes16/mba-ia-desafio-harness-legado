@@ -1,0 +1,3 @@
+export function tamanhoDoAnexo(arquivo: Express.Multer.File): number {
+  return arquivo.size
+}

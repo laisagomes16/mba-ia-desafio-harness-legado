@@ -137,7 +137,7 @@ const CHECKS = [
   { name: 'tipos web', rules: ['G1'], run: () => types('web') },
   { name: 'lint', rules: ['G2'], run: lint },
   { name: 'testes unitários', rules: ['G3'], run: unitTests },
-  { name: 'arquitetura', rules: ['G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'P1', 'P2'], run: () => own('arquitetura.mjs') },
+  { name: 'arquitetura', rules: ['G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10', 'P1', 'P2'], run: () => own('arquitetura.mjs') },
   { name: 'sem uso api', rules: ['G10'], run: () => unused('api') },
   { name: 'sem uso web', rules: ['G10'], run: () => unused('web') },
   { name: 'documentação', rules: ['P3'], run: () => own('docs.mjs') },

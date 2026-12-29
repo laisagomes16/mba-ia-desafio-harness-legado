@@ -1,0 +1,5 @@
+import { createRequire } from 'node:module'
+
+const carregar = createRequire(__filename)
+
+export const ia: unknown = carregar('openai')

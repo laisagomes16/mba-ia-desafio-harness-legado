@@ -1,4 +1,5 @@
-// Regras G4 a G9, P1 e P2, lidas da árvore sintática do TypeScript. Imprime as violações em JSON.
+// Regras G4 a G9, P1 e P2, lidas da árvore sintática do TypeScript, e a parte da G10 que o Knip não vê
+// (arquivo que não é código e dependência opcional ou peer). Imprime as violações em JSON.
 //
 // Por que não uma ferramenta pronta: import só de tipo, import('x').Tipo, require, export ... from,
 // jest/vi.mock e process['env'] são formas do mesmo acoplamento, e aqui todas passam pelo mesmo caminho.
@@ -37,6 +38,7 @@ const isImportMeta = (node) => ts.isMetaProperty(node) && node.keywordToken === 
 /** Todo texto que nomeia outro módulo, seja qual for a sintaxe. */
 function moduleReferences(source) {
   const found = []
+  const loaders = new Set() // const carrega = createRequire(...)
   const add = (node, literal) => {
     const text = literalText(literal)
     if (text !== undefined) found.push({ node, text })
@@ -49,6 +51,7 @@ function moduleReferences(source) {
     else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)) add(node, node.moduleReference.expression)
     else if (ts.isImportTypeNode(node)) add(node, node.argument)
     else if (ts.isModuleDeclaration(node) && ts.isStringLiteral(node.name)) add(node, node.name)
+    else if (ts.isVariableDeclaration(node) && /^(\w+\.)?createRequire\(/.test(node.initializer?.getText() ?? '')) loaders.add(node.name.getText())
     else if (ts.isCallExpression(node)) {
       const callee = node.expression
       const text = callee.getText()
@@ -56,7 +59,9 @@ function moduleReferences(source) {
         callee.kind === ts.SyntaxKind.ImportKeyword ||
         /^(module\.)?require(\.resolve)?$/.test(text) ||
         /^vi\.(mock|doMock|importActual|importMock)$/.test(text) ||
-        text === 'import.meta.resolve'
+        text === 'import.meta.resolve' ||
+        loaders.has(text.replace(/\.resolve$/, '')) ||
+        /^(\w+\.)?createRequire\(.*\)$/s.test(text)
       if (loads) add(node, node.arguments[0])
       if (text.startsWith('import.meta.glob')) {
         const patterns = node.arguments[0]
@@ -87,6 +92,7 @@ function resolve(text, file) {
 
 const isPackage = (pkg, name) => pkg === name || pkg?.startsWith(`${name}/`)
 const isPrisma = (pkg) => isPackage(pkg, '@prisma/client') || isPackage(pkg, '.prisma/client')
+const isWeb = (pkg) => ['express', 'express-serve-static-core', 'multer'].some((name) => isPackage(pkg, name))
 const isInside = (target, dir) => target === dir || target?.startsWith(`${dir}/`)
 const apiPackage = JSON.parse(readFileSync(path.join(ROOT, 'api/package.json'), 'utf8')).name
 
@@ -94,7 +100,7 @@ function checkImport(file, { node, text }, { target, pkg }) {
   const from = (dir) => file.startsWith(`${dir}/`)
   const detail = `importa ${text}`
   if (from('api/src/http') && (isPrisma(pkg) || isInside(target, 'api/src/repositories'))) report('G4', file, node, detail)
-  if (from('api/src/services') && (isPackage(pkg, 'express') || isPackage(pkg, 'multer') || isInside(target, 'api/src/http'))) {
+  if (from('api/src/services') && (isWeb(pkg) || isInside(target, 'api/src/http'))) {
     report('G6', file, node, detail)
   }
   if (isPackage(pkg, 'openai') && !from('api/src/integrations')) report('G7', file, node, detail)
@@ -144,6 +150,15 @@ function checkEnvironment(source, file) {
   visit(source)
 }
 
+/** Express.Request e Express.Multer.File são globais: acoplam o serviço ao Express sem nenhum import. */
+function checkExpressGlobal(source, file) {
+  const visit = (node) => {
+    if (ts.isQualifiedName(node) && node.left.getText() === 'Express') report('G6', file, node, `usa o tipo global ${node.getText()}`)
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+}
+
 const FIXED_HOST = /(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1?\]):\d+/
 const FIXED_FOLDER = /^(?:file:\/\/)?\/(?:var\/)?tmp(?:\/|$)/
 function checkAddresses(source, file) {
@@ -184,6 +199,8 @@ function cycles(graph) {
 }
 
 const graph = new Map()
+const usedFiles = new Set()
+const usedPackages = { api: new Set(), web: new Set() }
 for (const file of [...walk('api'), ...walk('web')].filter((f) => CODE.test(f))) {
   const source = ts.createSourceFile(file, readFileSync(path.join(ROOT, file), 'utf8'), ts.ScriptTarget.Latest, true)
   const inSrc = /^(api|web)\/src\//.test(file)
@@ -191,6 +208,8 @@ for (const file of [...walk('api'), ...walk('web')].filter((f) => CODE.test(f)))
   for (const reference of moduleReferences(source)) {
     const resolved = resolve(reference.text, file)
     if (resolved.target) edges.add(resolved.target)
+    if (resolved.target) usedFiles.add(resolved.target)
+    else usedPackages[file.split('/')[0]].add(resolved.pkg)
     // Seed e testes de integração ficam fora de src/ e podem falar direto com o banco.
     if (inSrc || file.startsWith('web/')) checkImport(file, reference, resolved)
   }
@@ -198,10 +217,27 @@ for (const file of [...walk('api'), ...walk('web')].filter((f) => CODE.test(f)))
   graph.set(file, edges)
   checkEnvironment(source, file)
   checkAddresses(source, file)
+  if (file.startsWith('api/src/services/')) checkExpressGlobal(source, file)
 }
 
 for (const group of cycles(graph)) {
   for (const file of group) report('G9', file, undefined, `ciclo: ${group.join(' <-> ')}`)
+}
+
+// CSS, JSON, imagem: em uso se algum código importa ou se outro arquivo desses (ou o index.html) cita o nome.
+const assets = [...walk('api/src'), ...walk('web/src')].filter((f) => !CODE.test(f))
+const texts = [...assets, 'web/index.html'].map((f) => ({ file: f, text: readFileSync(path.join(ROOT, f), 'utf8') }))
+for (const file of assets) {
+  const cited = texts.some((other) => other.file !== file && other.text.includes(path.posix.basename(file)))
+  if (!usedFiles.has(file) && !cited) report('G10', file, undefined, 'arquivo sem uso')
+}
+for (const project of ['api', 'web']) {
+  const manifest = JSON.parse(readFileSync(path.join(ROOT, project, 'package.json'), 'utf8'))
+  for (const kind of ['optionalDependencies', 'peerDependencies']) {
+    for (const name of Object.keys(manifest[kind] ?? {})) {
+      if (![...usedPackages[project]].some((pkg) => isPackage(pkg, name))) report('G10', `${project}/package.json`, undefined, `${name} (${kind})`)
+    }
+  }
 }
 
 // web/ depender do pacote da API por caminho também é importar da API.
