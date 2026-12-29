@@ -22,3 +22,10 @@ Erros reais de agentes neste repositório e a mudança no harness que evita a re
 - **O que aconteceu**: com todas as violações do kit barradas, o agente ia dar os gates por prontos. Uma sondagem com outras formas dos mesmos erros mostrou quatro que passavam: `openai` carregado por `createRequire`, o tipo global `Express.Multer.File` num serviço, dependência opcional ou peer sem uso e CSS órfão.
 - **Mudança**: `gates/arquitetura.mjs` cobre os quatro casos, e três deles viraram exemplos em `gates/violacoes/`. O `npm run gates:kit` roda esses exemplos junto com o kit oficial.
 - **Commit**: `fb8d8c8`
+
+## 4. A subida funcionava aqui e falhou no clone limpo
+
+- **Agente**: Claude Code.
+- **O que aconteceu**: o agente testou a subida na própria pasta e a deu como pronta. Num clone limpo, o Postgres levou mais de quatro minutos para criar o banco, preso em `fsync` num disco lento. O healthcheck desistiu antes, e a subida terminou com erro.
+- **Mudança**: em `docker-compose.yml`, o Postgres de desenvolvimento roda sem `fsync` e o healthcheck tem mais folga, como `scripts/up.mjs`. `docs/ambiente.md` explica o risco e como recomeçar.
+- **Commit**: `e69757c`
