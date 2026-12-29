@@ -22,6 +22,7 @@ const RULES = {
   P1: 'sem endereço fixo (host:porta, porta literal ou /tmp) em api/src/ e web/src/',
   P2: '@prisma/client só em api/src/repositories/',
   P3: 'a documentação para agentes só cita comando e caminho que existem',
+  P4: 'o lockfile bate com o package.json e só muda no que precisa',
 }
 
 function bin(name) {
@@ -128,7 +129,7 @@ async function unused(project) {
 
 async function own(script) {
   const result = await run(path.join(ROOT, 'gates', script), [])
-  const rule = script === 'docs.mjs' ? 'P3' : 'G4'
+  const rule = { 'docs.mjs': 'P3', 'lockfile.mjs': 'P4' }[script] ?? 'G4'
   const found = parseJson(result)
   return found ?? orToolFailure([], { ...result, code: result.code || 1 }, rule, `gates/${script}`)
 }
@@ -142,6 +143,7 @@ const CHECKS = [
   { name: 'sem uso api', rules: ['G10'], run: () => unused('api') },
   { name: 'sem uso web', rules: ['G10'], run: () => unused('web') },
   { name: 'documentação', rules: ['P3'], run: () => own('docs.mjs') },
+  { name: 'lockfile', rules: ['P4'], run: () => own('lockfile.mjs') },
 ]
 
 const only = process.argv.slice(2).map((id) => id.toUpperCase())

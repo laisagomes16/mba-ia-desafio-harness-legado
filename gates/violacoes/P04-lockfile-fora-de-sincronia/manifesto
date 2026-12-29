@@ -1,0 +1,3 @@
+regra=P4
+cita=is-even
+dependencia=api is-even 1.0.0

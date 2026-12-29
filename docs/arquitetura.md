@@ -31,3 +31,4 @@ O pedido entra por `api/src/http/`, passa por um serviço e chega ao banco por u
 - **G10**: apague. Se só o próprio arquivo usa, tire o `export`.
 - **P1**: o endereço vem da config, que o recebe de `scripts/up.mjs`.
 - **P3**: corrija o documento, ou o caminho que ele cita.
+- **P4**: devolva ao lockfile as entradas que o npm reescreveu (em geral, a marca `peer`) e deixe só as do pacote que entrou ou saiu. Confirme com `npm ci`.

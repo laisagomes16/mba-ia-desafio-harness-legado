@@ -70,6 +70,7 @@ A IA roda em modo fake por padrão e não precisa de chave. Para usar a OpenAI, 
 | P1 | nenhum endereço fixo no código | `gates/arquitetura.mjs` |
 | P2 | `@prisma/client` só em `api/src/repositories/` | `gates/arquitetura.mjs` |
 | P3 | a documentação só cita comando e caminho que existem | `gates/docs.mjs` |
+| P4 | o lockfile bate com o `package.json` e só muda no que precisa | `gates/lockfile.mjs` |
 
 As regras de import são lidas da árvore sintática do TypeScript, no próprio repositório. Assim `import type`, `import('x').Tipo`, `require`, `export ... from` e import dinâmico passam pela mesma verificação.
 
@@ -78,6 +79,7 @@ As regras de import são lidas da árvore sintática do TypeScript, no próprio 
 - **P1, sem endereço fixo.** A porta 4000 no front, a 5173 no CORS e a pasta `/tmp/balcao/uploads` faziam duas cópias se misturarem sem erro nenhum. Host com porta, porta literal em `listen` e caminho em `/tmp` são barrados em `api/src/` e `web/src/`.
 - **P2, Prisma só nos repositórios.** O worker criava o próprio `PrismaClient`, por fora da configuração e dos repositórios, e a G4 não via, porque só olha `api/src/http/`.
 - **P3, documentação que não mente.** O `CLAUDE.md` antigo citava pastas e comandos que nunca existiram. A regra confere este README, o `AGENTS.md`, o `CLAUDE.md` e `docs/`, além do limite de 60 linhas do `AGENTS.md`.
+- **P4, lockfile sem reescrita.** Conforme a versão, o npm mexe em metadados de dezenas de pacotes ao pôr ou tirar um só, e a mudança real some no diff. A regra compara com o último commit e também barra `package.json` fora de sincronia, que faria a subida falhar.
 
 Cada uma tem exemplos de violação em `gates/violacoes/`, no formato do `kit-gates/`. Com o `git status` limpo, este comando planta cada exemplo, confere se foi barrado e desfaz:
 
@@ -85,6 +87,7 @@ Cada uma tem exemplos de violação em `gates/violacoes/`, no formato do `kit-ga
 npm run gates:kit -- P1
 npm run gates:kit -- P2
 npm run gates:kit -- P3
+npm run gates:kit -- P4
 ```
 
 Para ver um exemplo na mão:

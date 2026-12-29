@@ -38,7 +38,7 @@ npm run down                # derruba esta cópia e mantém os dados
 - O comportamento da API não muda: `npm run blackbox` é o contrato.
 - O hook de commit roda os gates. Corrija a causa: supressão e `--no-verify` não valem.
 - Teste unitário fica ao lado do código (`*.test.ts`) e não usa banco.
-- Dependência: instale com `npm ci`. Para tirar ou pôr uma, confira o diff do lockfile antes do commit.
+- Dependência: instale com `npm ci`. Ao pôr ou tirar uma, o lockfile só muda nela e nas que ela traz (P4).
 - Encerre processos com `npm run down`, nunca pela porta: ela pode ser de outra cópia.
 - Errou por falta de aviso do harness? Mude o harness e registre em `docs/incidentes.md`.
 
