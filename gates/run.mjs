@@ -28,7 +28,8 @@ function bin(name) {
   return path.join(ROOT, 'node_modules', ...name)
 }
 
-const TIMEOUT_MS = 120_000
+// Folgado de propósito: é para ferramenta travada, não para máquina ocupada.
+const TIMEOUT_MS = 300_000
 
 function run(script, args, cwd = ROOT) {
   return new Promise((resolve) => {
