@@ -6,8 +6,8 @@ Erros reais de agentes neste repositório e a mudança no harness que evita a re
 
 - **Agente**: Claude Code.
 - **O que aconteceu**: para remover o `lodash`, o agente rodou `npm uninstall` em `api/`. O npm também mexeu em metadados de dezenas de outras linhas do `package-lock.json`, sem relação com a remoção. O arquivo foi restaurado, e só a entrada do `lodash` saiu.
-- **Mudança**: `scripts/up.mjs` instala sempre com `npm ci`, que falha em vez de reescrever o lockfile. Assim, instalar não suja a pasta de trabalho.
-- **Commit**: `9026318`
+- **Mudança**: a regra P4, em `gates/lockfile.mjs`, compara o lockfile com o último commit e barra entrada reescrita de pacote que não mudou de versão. Refeito o erro, ela acusou 40 pacotes. Antes disso, a subida já instalava com `npm ci` (`9026318`), que não reescreve o arquivo.
+- **Commit**: `9769721`
 
 ## 2. Uma ferramenta de gate morreu e o comando ficou minutos parado
 
