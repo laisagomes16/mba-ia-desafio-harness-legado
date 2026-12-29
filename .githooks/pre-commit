@@ -1,0 +1,8 @@
+#!/bin/sh
+# Ativado pelo "npm run up" (git config core.hooksPath .githooks).
+# Roda todos os gates, inclusive tipos (G1) e lint (G2), sobre a pasta de trabalho.
+if ! npm run --silent gates; then
+  echo ""
+  echo "Commit bloqueado: corrija as violações acima. Para repetir só uma regra: npm run gates -- G2"
+  exit 1
+fi
