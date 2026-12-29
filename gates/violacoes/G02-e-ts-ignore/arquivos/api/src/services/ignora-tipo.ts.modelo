@@ -1,0 +1,2 @@
+// @ts-expect-error o tipo está errado de propósito
+export const prazo: number = 'amanhã'

@@ -1,0 +1,1 @@
+export const pastaExportacao = process.env.EXPORT_DIR ?? '/tmp/balcao/exportacao'

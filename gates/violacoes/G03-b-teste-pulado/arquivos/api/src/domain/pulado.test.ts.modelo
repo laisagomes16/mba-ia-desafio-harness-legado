@@ -1,0 +1,5 @@
+import { expect, it } from 'vitest'
+
+it.skip('fica para depois', () => {
+  expect(true).toBe(false)
+})

@@ -1,0 +1,5 @@
+import type { NoFilho } from './no-filho'
+
+export interface NoPai {
+  filhos: NoFilho[]
+}

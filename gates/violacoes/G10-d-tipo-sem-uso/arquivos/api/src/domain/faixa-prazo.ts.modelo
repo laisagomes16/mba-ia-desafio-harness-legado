@@ -1,0 +1,7 @@
+export type FaixaPrazo = { inicio: number; fim: number }
+
+export interface PrazoAntigo {
+  horas: number
+}
+
+export const PRAZO_PADRAO: FaixaPrazo = { inicio: 9, fim: 18 }

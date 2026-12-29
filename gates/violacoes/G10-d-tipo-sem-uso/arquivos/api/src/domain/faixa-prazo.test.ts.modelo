@@ -1,0 +1,6 @@
+import { expect, it } from 'vitest'
+import { PRAZO_PADRAO } from './faixa-prazo'
+
+it('tem início antes do fim', () => {
+  expect(PRAZO_PADRAO.inicio).toBeLessThan(PRAZO_PADRAO.fim)
+})

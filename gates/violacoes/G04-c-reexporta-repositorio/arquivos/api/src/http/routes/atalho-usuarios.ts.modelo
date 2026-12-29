@@ -1,0 +1,1 @@
+export { userRepository as usuarios } from '../../repositories/user-repository'

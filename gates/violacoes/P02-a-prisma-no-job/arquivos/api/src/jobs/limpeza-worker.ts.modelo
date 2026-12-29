@@ -1,0 +1,5 @@
+import { PrismaClient } from '@prisma/client'
+
+const banco = new PrismaClient()
+
+void banco.ticket.count().then((total) => console.log(total))

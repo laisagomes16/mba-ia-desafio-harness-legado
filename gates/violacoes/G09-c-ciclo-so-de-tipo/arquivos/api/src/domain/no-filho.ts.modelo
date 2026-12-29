@@ -1,0 +1,5 @@
+import type { NoPai } from './no-pai'
+
+export interface NoFilho {
+  pai: NoPai
+}
