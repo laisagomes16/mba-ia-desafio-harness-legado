@@ -2,10 +2,14 @@
 services:
   db:
     image: postgres:16
+    # Banco descartável de desenvolvimento: sem fsync, a subida não depende da velocidade do disco (criar o
+    # banco faz centenas deles). Só uma queda da máquina corrompe; "npm run down -- --dados" recomeça.
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"]
     environment:
       POSTGRES_USER: balcao
       POSTGRES_PASSWORD: balcao
       POSTGRES_DB: ${BALCAO_DB_NAME:?suba com npm run up}
+      POSTGRES_INITDB_ARGS: --no-sync
     ports:
       - "127.0.0.1:${BALCAO_DB_PORT:?suba com npm run up}:5432"
     volumes:
@@ -15,7 +19,7 @@ services:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "balcao", "-d", "${BALCAO_DB_NAME}"]
       interval: 1s
       timeout: 3s
-      retries: 60
+      retries: 300
 
 volumes:
   pgdata:

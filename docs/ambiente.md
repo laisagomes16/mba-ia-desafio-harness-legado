@@ -32,6 +32,7 @@ Depois, em `api/`, com o valor de `DATABASE_URL_TEST` que está em `.balcao/api.
 ## Problemas comuns
 
 - **Um serviço não subiu**: a subida mostra o fim do log. Corrija e rode `npm run up` de novo.
+- **O Postgres não fica saudável depois de a máquina cair**: ele roda sem `fsync`, para subir rápido em qualquer disco. Recomece com `npm run down -- --dados`.
 - **"Configuração inválida"**: a API foi iniciada fora do `npm run up`.
 - **Erro de CORS**: abra o front em `localhost`, como a subida informa, e não em `127.0.0.1`.
 - **Os gates dizem que uma ferramenta falhou**: a linha traz a saída dela. Não é violação do código, mas bloqueia do mesmo jeito.

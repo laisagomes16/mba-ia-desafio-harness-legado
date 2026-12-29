@@ -63,7 +63,7 @@ if (!existsSync(envFile) || readFileSync(envFile, 'utf8') !== envText) await sto
 writeFileSync(envFile, envText)
 
 if (!databaseRunning()) step('subindo o Postgres')
-compose(['up', '-d', '--wait', '--wait-timeout', '120'], state.ports)
+compose(['up', '-d', '--wait', '--wait-timeout', '300'], state.ports)
 
 const api = path.join(ROOT, 'api')
 const prisma = path.join(api, 'node_modules/prisma/build/index.js')
