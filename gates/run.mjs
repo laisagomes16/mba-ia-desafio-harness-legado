@@ -28,16 +28,21 @@ function bin(name) {
   return path.join(ROOT, 'node_modules', ...name)
 }
 
+const TIMEOUT_MS = 120_000
+
 function run(script, args, cwd = ROOT) {
   return new Promise((resolve) => {
     const env = { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' }
-    const child = spawn(process.execPath, [script, ...args], { cwd, env })
+    const child = spawn(process.execPath, [script, ...args], { cwd, env, timeout: TIMEOUT_MS, killSignal: 'SIGKILL' })
     let stdout = ''
     let stderr = ''
     child.stdout.on('data', (chunk) => (stdout += chunk))
     child.stderr.on('data', (chunk) => (stderr += chunk))
     child.on('error', (err) => resolve({ code: 1, stdout, stderr: `${stderr}${err.message}` }))
-    child.on('close', (code) => resolve({ code: code ?? 1, stdout, stderr }))
+    child.on('close', (code, signal) => {
+      if (signal) stderr += `\nmorreu com ${signal} (o limite é ${TIMEOUT_MS / 1000}s)`
+      resolve({ code: code ?? 1, stdout, stderr })
+    })
   })
 }
 
